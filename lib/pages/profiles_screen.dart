@@ -59,6 +59,7 @@ import 'package:logging/logging.dart';
 import 'download_profile_page.dart';
 import 'batch_download_page.dart';
 import 'esim_transfer_page.dart';
+import 'esim_export_page.dart';
 import 'aram_info_page.dart';
 import '../widgets/common/adaptive_context_menu.dart';
 import '../widgets/common/loading_spinner.dart';
@@ -2305,6 +2306,17 @@ class _ProfilesScreenState extends State<ProfilesScreen>
         'onPressed': _refreshDeviceList,
         'key': 'refresh',
       },
+      {
+        'icon': Icons.qr_code_2_outlined,
+        'tooltip': 'Export / share eSIM',
+        'onPressed': () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const EsimExportPage()),
+          );
+        },
+        'key': 'export_esim',
+      },
       if (!PlatformX.isLinux && AppSettings().enableBleConnector)
         {
           'icon': Icons.bluetooth_searching,
@@ -3586,6 +3598,11 @@ class _ProfilesScreenState extends State<ProfilesScreen>
           icon: Icons.copy_outlined,
           value: 'copy_iccid',
         ),
+        AdaptiveContextMenuItem(
+          label: 'Export / share eSIM',
+          icon: Icons.qr_code_2_outlined,
+          value: 'export_esim',
+        ),
         if (profile.profileClass == 2)
           AdaptiveContextMenuItem(
             label: AppLocalizations.of(context)!.transferTitle,
@@ -3614,6 +3631,18 @@ class _ProfilesScreenState extends State<ProfilesScreen>
     if (result == 'change_icon') _changeProfileIcon(profile);
     if (result == 'tags') _openTagManager(profile);
     if (result == 'copy_iccid') _copyIccid(profile);
+    if (result == 'export_esim' && mounted) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => EsimExportPage(
+            iccid: profile.iccid,
+            profileName: profile.displayName,
+            knownSmdpAddress: profile.smdpAddress,
+          ),
+        ),
+      );
+    }
     if (result == 'transfer') await _handleTransfer(profile);
     if (result == 'delete') _deleteProfile(profile);
   }

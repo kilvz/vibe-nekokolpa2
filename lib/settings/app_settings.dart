@@ -72,7 +72,7 @@ class AppSettings extends ChangeNotifier {
   /// Custom revision of this fork (c1, c2, ...). Shown in the version
   /// display so installed builds can be told apart; the same suffix is
   /// used in the release tag. Bump together with the tag in build.yml.
-  static const String customRevision = 'c3';
+  static const String customRevision = 'c4';
   String _packageName = '';
 
   String get version => _version;

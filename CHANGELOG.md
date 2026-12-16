@@ -4,6 +4,9 @@ All notable changes to NekokoLPA2 will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- Export / share eSIM (c4): send a profile to another phone as a scannable QR image, LPA activation code, saved .txt/.png, Android share sheet, or directly via WhatsApp, with Apple (iOS 17.4+) and Android (10+) tap-to-install links in the shared text. Activation codes are saved against the ICCID when a profile is downloaded in the app; a profile context-menu entry and a top-bar action open the export page. On Android, granting notification access lets the app capture carrier "download / install eSIM" notifications and offer Create QR / Share for a pending download that cannot install on this phone; when the notification contains no Matching ID the page says so and offers manual paste instead of fabricating a QR.
+
 ### Changed
 - Sentry, and with it the "Send report" button, is part of the 9eSIM build only. Every other build ignores a Sentry DSN and sends nothing.
 - The BeeSIM "Update BeeSIM firmware" reader action is turned off while the BeeSIM firmware server presents an expired TLS certificate.

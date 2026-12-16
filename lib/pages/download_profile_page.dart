@@ -29,6 +29,7 @@ import 'dart:io' as io if (dart.library.html) '../utils/io_stub.dart';
 import '../utils/platform_adapter_io.dart' if (dart.library.js_interop) '../utils/platform_adapter_web.dart';
 import 'package:file_picker/file_picker.dart';
 import '../services/database_service.dart';
+import '../services/esim_export_service.dart';
 import '../utils/size_formatter.dart';
 import 'qr_scanner_page.dart';
 import 'package:desktop_drop/desktop_drop.dart';
@@ -974,6 +975,27 @@ class _DownloadProfilePageState extends State<DownloadProfilePage> {
                 HexUtils.swapNibbles(HexUtils.bytesToHex(_metadata!.iccid!)),
               )
             : null;
+
+        // Remember the activation code against the ICCID so the profile
+        // can later be exported/shared as a QR or LPA code. Installed
+        // profiles do not retain their Matching ID on the eUICC.
+        if (_installedIccid != null) {
+          try {
+            await EsimExportService().saveActivationCode(
+              _installedIccid!,
+              ActivationCode(
+                format: activationCode.format,
+                smdpAddress: activationCode.smdpAddress,
+                matchingId: activationCode.matchingId,
+                smdpOid: activationCode.smdpOid,
+                confirmationCode:
+                    confirmationCode ?? activationCode.confirmationCode,
+              ),
+            );
+          } catch (e) {
+            _log.warning('Failed to save activation code for export: $e');
+          }
+        }
 
         if (_isHalDownload) {
           final installed = await widget.profileManager.listProfiles(useChannel: channel);

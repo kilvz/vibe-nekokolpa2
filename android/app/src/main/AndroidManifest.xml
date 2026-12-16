@@ -82,6 +82,31 @@
             android:authorities="${applicationId}.adbbridge"
             android:enabled="true"
             android:exported="true" />
+
+        <!-- Captures carrier "download / install eSIM" notifications so a
+             pending download that cannot install here can be exported as
+             a QR / LPA code for another phone. Only runs after the user
+             grants notification access in Android settings. -->
+        <service
+            android:name=".EsimNotificationListener"
+            android:label="eSIM download capture"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Shares exported QR PNGs from the cache dir via the share sheet. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.esim_export.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/esim_export_file_paths" />
+        </provider>
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
@@ -89,6 +114,8 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
         <provider android:authorities="ee.nekoko.nbridge.provider" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
